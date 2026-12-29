@@ -817,6 +817,7 @@ class MainWindow(QMainWindow):
             original=getattr(self.ratio_page,"reference_original_values",None)
             precise=getattr(self.ratio_page,"reference_precise_values",None)
             if original is not None and precise is not None and all(abs(float(vals[i])-float(original[i]))<1e-9 for i in range(10)):
+                # Confirming the unchanged rounded display preserves tiny original bands.
                 self.current_ratio_target=list(map(float,default_ratio_from_target_db(data.get("target_db",[]))))
                 self.stack.setCurrentWidget(self.drop)
                 return
