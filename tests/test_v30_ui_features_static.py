@@ -89,3 +89,9 @@ def test_ratio_json_generation_uses_custom_ratio_and_preserves_other_fields():
     assert 'data["name"]=Path(path).stem' in ratio
     assert 'json.dumps(data,ensure_ascii=False,indent=2)' in ratio
     assert 'QFileDialog.getSaveFileName' in ratio
+
+
+def test_band_customization_validation_does_not_reference_ratio_page_button():
+    band = GUI[GUI.index("class BandCustomizationPage"):GUI.index("class RatioReferencePage")]
+    assert 'self.generate_button' not in band
+    assert 'self.apply_button.setVisible(valid)' in band
