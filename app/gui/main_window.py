@@ -58,13 +58,12 @@ class DropArea(QFrame):
         pad=40
         self.label.setGeometry(pad,125,w-pad*2,150)
         self.applied.setGeometry(pad,300,w-pad*2,80)
-        by=h-pad-71
-        bw=max(136,int(w*0.247))*3//2
-        bh=38
+        bw=max(self.set_genre_button.width(),self.ratio_button.width(),self.band_button.width(),136)
+        bh=max(self.set_genre_button.height(),self.ratio_button.height(),self.band_button.height(),30)
         gap=8
-        self.set_genre_button.setGeometry((w-bw)//2,by-bh-gap,bw,bh)
-        self.ratio_button.setGeometry((w-bw)//2,by,bw,bh)
-        self.band_button.setGeometry((w-bw)//2,by+bh+gap,bw,bh)
+        y=h-pad-(bh*3+gap*2)
+        for i,button in enumerate((self.set_genre_button,self.ratio_button,self.band_button)):
+            button.setGeometry((w-bw)//2,y+i*(bh+gap),bw,bh)
 
     def _settings(self):
         # Keep the legacy namespace so existing ClubAudioAnalyzer preferences remain available.
@@ -323,26 +322,13 @@ class BandCustomizationPage(QWidget):
             row["max"].setGeometry(x,y,box_w,row_h); x+=box_w+gap_box_hz
             row["unit2"].setGeometry(x,y,unit_w,row_h)
 
-        # 40 px above and below the status row.
-        self.status.setGeometry(margin,504,w-margin*2,0)
-        status_y=504
-        status_h=0
-        # Use a compact one-line status area, leaving the requested 40 px separation.
-        status_y=365
-        status_h=30
-        self.status.setGeometry(margin,status_y,w-margin*2,status_h)
-
-        # All five controls are grouped at the bottom in two rows.
-        button_h=28; gap=8
-        top_y=550-40-button_h*2-gap
-        self.home_button.setGeometry(margin,top_y,150,button_h)
-        self.apply_button.setGeometry(w-margin-190,top_y,190,button_h)
-        second_y=top_y+button_h+gap
-        widths=[self.save_settings_button.sizeHint().width(),self.load_settings_button.sizeHint().width(),self.default_settings_button.sizeHint().width()]
-        total=sum(widths)+gap*2
-        x=max(margin,(w-total)//2)
-        for button,bw in zip((self.save_settings_button,self.load_settings_button,self.default_settings_button),widths):
-            button.setGeometry(x,second_y,bw,button_h); x+=bw+gap
+        self.status.setGeometry(margin,280,w-margin*2,24)
+        buttons=(self.home_button,self.apply_button,self.save_settings_button,self.load_settings_button,self.default_settings_button)
+        button_h=max(b.height() for b in buttons); gap=5
+        y=h-40-button_h*len(buttons)-gap*(len(buttons)-1)
+        for button in buttons:
+            button.setGeometry((w-button.width())//2,y,button.width(),button_h)
+            y+=button_h+gap
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
@@ -464,10 +450,12 @@ class RatioReferencePage(QWidget):
             unit.setGeometry(290,0,25,row_h)
         self.total.setGeometry(0,top+10*(row_h+row_gap)+5,w,22)
         self.status.setGeometry(margin,top+10*(row_h+row_gap)+29,w-margin*2,22)
-        by=h-margin-38
-        self.home_button.setGeometry(margin,by,180,30)
-        self.default_button.setGeometry(w-margin-180,by,180,30)
-        self.apply_button.setGeometry(margin,by-38,263,30)
+        buttons=(self.home_button,self.apply_button,self.default_button)
+        button_h=max(b.height() for b in buttons); gap=8
+        y=h-margin-button_h*len(buttons)-gap*(len(buttons)-1)
+        for button in buttons:
+            button.setGeometry((w-button.width())//2,y,button.width(),button_h)
+            y+=button_h+gap
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
@@ -693,31 +681,30 @@ class MainWindow(QMainWindow):
 
         self.result=QWidget(); rl=QVBoxLayout(self.result); rl.setContentsMargins(12,12,12,12)
         top_result_row=QHBoxLayout()
-        self.config_info=QLabel("リファレンスデータ：-"); top_result_row.addWidget(self.config_info,1)
+        self.config_info=QLabel("リファレンスデータ：-"); self.config_info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); top_result_row.addWidget(self.config_info,1)
         rl.addLayout(top_result_row)
-        self.info=QLabel("ファイル未解析"); rl.addWidget(self.info)
-        row=QHBoxLayout()
+        self.info=QLabel("ファイル未解析"); self.info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); self.info.setWordWrap(False); rl.addWidget(self.info)
+        action_layout=QVBoxLayout()
+        action_top=QHBoxLayout()
         self.save_button=QPushButton("分析結果データ生成"); self.save_button.setEnabled(False)
-        self.save_button.setStyleSheet("QPushButton{background:#27AE60;color:white;font-weight:bold;padding:8px 16px;border-radius:5px;} QPushButton:hover{background:#219653;} QPushButton:disabled{background:#95A5A6;}")
-        self.save_button.clicked.connect(self.save_result); row.addWidget(self.save_button)
+        self.save_button.setStyleSheet("QPushButton{background:#27AE60;color:white;font-weight:bold;padding:4px 8px;border-radius:5px;} QPushButton:hover{background:#219653;} QPushButton:disabled{background:#95A5A6;}")
+        self.save_button.clicked.connect(self.save_result); action_top.addWidget(self.save_button)
         self.reference_button=QPushButton("リファレンスデータ生成"); self.reference_button.setEnabled(False)
-        self.reference_button.setStyleSheet("QPushButton{background:#010066;color:white;font-weight:bold;padding:10px 18px;border-radius:5px;} QPushButton:hover{background:#020099;} QPushButton:disabled{background:#777777;}")
-        self.reference_button.clicked.connect(self.generate_reference); row.addWidget(self.reference_button)
-        self.home_button=QPushButton("初期画面に戻る"); self.home_button.clicked.connect(self.return_home); row.addWidget(self.home_button)
-        row.addStretch(); rl.addLayout(row)
-        # Five global measurements are placed between the three action buttons and the result table.
+        self.reference_button.setStyleSheet("QPushButton{background:#010066;color:white;font-weight:bold;padding:4px 8px;border-radius:5px;} QPushButton:hover{background:#020099;} QPushButton:disabled{background:#777777;}")
+        self.reference_button.clicked.connect(self.generate_reference); action_top.addWidget(self.reference_button)
+        action_layout.addLayout(action_top)
+        action_bottom=QHBoxLayout(); action_bottom.addStretch()
+        self.home_button=QPushButton("初期画面に戻る"); self.home_button.clicked.connect(self.return_home); action_bottom.addWidget(self.home_button); action_bottom.addStretch()
+        action_layout.addLayout(action_bottom); rl.addLayout(action_layout)
         self.metrics_grid=QGridLayout()
-        self.metrics_grid.setContentsMargins(0,0,0,0)
-        self.metrics_grid.setVerticalSpacing(0)
+        self.metrics_grid.setContentsMargins(0,0,0,0); self.metrics_grid.setVerticalSpacing(0)
         self.metric_labels={}
-        metric_order=(("Peak","RMS"),("TruePeak","Integrated LUFS"),("クレストファクター","全体相関"))
-        for row_idx,pair in enumerate(metric_order):
-            for col_idx,key in enumerate(pair):
-                lab=QLabel(f"{key}：-")
-                lab.setAlignment(Qt.AlignCenter)
-                lab.setMinimumHeight(52)
-                self.metric_labels[key]=lab
-                self.metrics_grid.addWidget(lab,row_idx,col_idx)
+        for row_idx,key in enumerate(("Peak","TruePeak","Crest Factor")):
+            lab=QLabel(f"{key} : -"); lab.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); lab.setMinimumHeight(42)
+            self.metrics_grid.addWidget(lab,row_idx,0); self.metric_labels[key]=lab
+        self.metric_labels["RMS"]=self.metric_labels["Peak"]
+        self.metric_labels["Integrated LUFS"]=self.metric_labels["TruePeak"]
+        self.metric_labels["Overall Correlation"]=self.metric_labels["Crest Factor"]
         rl.addLayout(self.metrics_grid)
         self.table=QTableWidget(0,9); self.table.setHorizontalHeaderLabels(["Band","Sample %","Target %","Correlation","Post %","Diff","Sample dB","Target dB","EQ"])
         # Match the lower table's text size to the base font used by the Peak–overall-correlation metric row.
@@ -726,11 +713,16 @@ class MainWindow(QMainWindow):
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.setWordWrap(False)
         rl.addWidget(self.table)
         self.stack.addWidget(self.result)
-        for button in self.findChildren(QPushButton):
-            bf=button.font(); bf.setPixelSize(11); button.setFont(bf)
+        buttons=self.findChildren(QPushButton)
+        max_button_width=0; max_button_height=0
+        for button in buttons:
+            bf=button.font(); bf.setPixelSize(14); button.setFont(bf)
             button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:4px 8px").replace("padding:10px 18px","padding:4px 8px"))
-            button.setMinimumHeight(28)
-            button.setMinimumWidth(button.sizeHint().width())
+            fm=QFontMetricsF(bf)
+            max_button_width=max(max_button_width,int(fm.horizontalAdvance(button.text())+28))
+            max_button_height=max(max_button_height,int(fm.height()+14))
+        for button in buttons:
+            button.setFixedSize(max_button_width,max_button_height)
         self.drop._position_widgets()
         self.band_page._position_all()
         self.ratio_page._position_all()
@@ -857,7 +849,7 @@ class MainWindow(QMainWindow):
         if self.thread is not None:return
         self.current_audio_path=Path(path)
         self.current_result=None; self.save_button.setEnabled(False); self.reference_button.setEnabled(False); self.table.clearContents(); self.table.setRowCount(0)
-        for key in self.metric_labels: self.metric_labels[key].setText(f"{key}：-")
+        for key in ("Peak","TruePeak","Crest Factor"): self.metric_labels[key].setText(f"{key} : -")
         self.stack.setCurrentWidget(self.progress_page)
         ext=self.current_audio_path.suffix.lower()
         start_text="① オーディオをデコード中です" if ext==".mp3" else "① オーディオを読み込み中です"
@@ -977,20 +969,14 @@ class MainWindow(QMainWindow):
         self.current_result=r; self.save_button.setEnabled(True)
         m=int(r.duration//60); s=int(round(r.duration-m*60))
         if s==60:m+=1;s=0
-        extra=f"   |   作成日時：{getattr(r, 'audio_created_at', '-')}"
-        if Path(r.filename).suffix.lower()==".mp3":
-            br=getattr(r,"bitrate_kbps",None)
-            if br: extra += f"   |   {br} kbps"
         self.config_info.setText(f"リファレンスデータ：{getattr(r,'config_filename','-')}")
         elapsed=max(0,int(round(getattr(r,"analysis_elapsed_seconds",0.0))))
         elapsed_text=f"{elapsed//60:02d}:{elapsed%60:02d}"
-        self.info.setText(f"{r.filename}   |   {m}m{s}s   |   分析時間：{elapsed_text}{extra}")
-        self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2))
-        self.metric_labels["RMS"].setText(" | "+self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
-        self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2))
-        self.metric_labels["Integrated LUFS"].setText(" | "+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
-        self.metric_labels["クレストファクター"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2))
-        self.metric_labels["全体相関"].setText(" | "+self._metric_html("Overall Correlation",r.stereo_correlation,"",3))
+        timestamp=datetime.now().astimezone().isoformat(timespec="seconds")
+        self.info.setText(f"{r.filename} ｜  {m}m{s}s ｜ Analyze : {elapsed_text} ｜\nTimeStamp：{timestamp}")
+        self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2)+"｜"+self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
+        self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2)+"｜"+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
+        self.metric_labels["Crest Factor"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2)+"｜"+self._metric_html("Overall Correlation",r.stereo_correlation,"",3))
         self.table.setRowCount(len(r.bands))
         for i,b in enumerate(r.bands):
             eq=[e for e in r.eq if b.low<=e.frequency<=b.high]
