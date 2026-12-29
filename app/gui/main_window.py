@@ -561,7 +561,8 @@ class RatioReferencePage(QWidget):
             if not path.lower().endswith(".json"):
                 path += ".json"
             data["name"]=Path(path).stem
-            Path(path).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+            from app.analysis.ratio_targeting import serialize_reference_json
+            Path(path).write_text(serialize_reference_json(data),encoding="utf-8")
             QMessageBox.information(self,"JSON生成完了",f"リファレンスデータを保存しました。\\n{path}")
         except Exception as exc:
             QMessageBox.critical(self,"JSON生成エラー",f"リファレンスデータを生成できません：{exc}")
