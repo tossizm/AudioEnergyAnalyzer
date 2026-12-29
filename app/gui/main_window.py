@@ -1000,12 +1000,15 @@ class MainWindow(QMainWindow):
     def priority_display(p): return {"LOW":"■　　","MEDIUM":"■■　","HIGH":"■■■"}.get(p,p)
 
     @staticmethod
-    def _metric_html(label, value, unit, decimals=2):
+    def _metric_html(label, value, unit, decimals=2, value_font_pt=None):
         if isinstance(value, float):
             text=f"{value:+.{decimals}f}" if label in ("Peak","TruePeak","Overall Correlation","全体相関") else f"{value:.{decimals}f}"
         else:
             text=str(value)
-        return f'<span>{label} : </span><span style="color:#ED1A3D;font-size:150%;font-weight:700">{text}</span><span>{(" "+unit) if unit else ""}</span>'
+        # Qt rich text does not reliably honor percentage font sizes.
+        # Use an explicit point size calculated from the QLabel's actual base font.
+        size_style=f"font-size:{value_font_pt:.2f}pt;" if value_font_pt is not None else ""
+        return f'<span>{label} : </span><span style="color:#ED1A3D;{size_style}font-weight:700">{text}</span><span>{(" "+unit) if unit else ""}</span>'
 
     def show_result(self,r):
         self.current_result=r; self.save_button.setEnabled(True)
@@ -1017,9 +1020,13 @@ class MainWindow(QMainWindow):
         timestamp=datetime.now().astimezone().isoformat(timespec="seconds")
         self.info.setText(f"{Path(r.filename).name} ｜  {m}m{s}s ｜ Analyze : {elapsed_text} ｜\nTimeStamp：{timestamp}")
         self.info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)
-        self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2)+"｜"+self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
-        self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2)+"｜"+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
-        self.metric_labels["Crest Factor"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2)+"｜"+self._metric_html("Overall Correlation",r.stereo_correlation,"",3))
+        base_metric_pt=self.metric_labels["Peak"].font().pointSizeF()
+        if base_metric_pt <= 0:
+            base_metric_pt=self.font().pointSizeF()
+        value_metric_pt=base_metric_pt*1.5
+        self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2,value_metric_pt)+"｜"+self._metric_html("RMS",r.rms_dbfs,"dBFS",2,value_metric_pt))
+        self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2,value_metric_pt)+"｜"+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2,value_metric_pt))
+        self.metric_labels["Crest Factor"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2,value_metric_pt)+"｜"+self._metric_html("Overall Correlation",r.stereo_correlation,"",3,value_metric_pt))
         self.table.setRowCount(len(r.bands))
         for i,b in enumerate(r.bands):
             eq=[e for e in r.eq if b.low<=e.frequency<=b.high]
