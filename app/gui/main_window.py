@@ -57,7 +57,7 @@ class DropArea(QFrame):
         w,h=self.width(),self.height()
         pad=40
         self.label.setGeometry(pad,125,w-pad*2,150)
-        self.applied.setGeometry(pad,350,w-pad*2,80)
+        self.applied.setGeometry(pad,300,w-pad*2,80)
         by=h-pad-71
         bw=max(136,int(w*0.247))*3//2
         bh=38
