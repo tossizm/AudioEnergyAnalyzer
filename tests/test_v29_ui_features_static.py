@@ -10,7 +10,7 @@ def test_startup_has_both_required_buttons_and_no_home_button():
     assert 'self.band_button=QPushButton("帯域カスタマイズ", self)' in GUI
     assert 'self.drop.home_button' not in GUI
     assert 'pad=40' in GUI
-    assert 'self.applied.setGeometry(pad,350,w-pad*2,80)' in GUI
+    assert 'self.applied.setGeometry(pad,300,w-pad*2,80)' in GUI
 
 
 def test_global_font_scaling_is_110_percent_of_previous_sizes():
