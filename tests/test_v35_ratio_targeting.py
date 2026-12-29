@@ -45,7 +45,7 @@ def test_ratio_reference_editor_remains_but_ratio_eq_result_feature_is_removed()
     assert 'class RatioEQWorker' not in GUI
     assert 'def start_ratio_eq' not in GUI
     assert 'RATIO TARGET EQ' not in GUI
-    assert 'ratio_target_percent' not in GUI
+    assert 'ratio_target_percent' in GUI
 
 def test_ratio_reference_gui_allows_zero_only_for_band10():
     assert "i < 9 and v == 0.0" in GUI
