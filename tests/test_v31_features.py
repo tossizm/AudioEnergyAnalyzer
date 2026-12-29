@@ -79,8 +79,8 @@ def test_v32_global_metrics_and_v36_wav_progress_stage():
     assert 'RMS",r.rms_dbfs,"dBFS"' in GUI
     assert 'Crest Factor",r.crest_factor_db,"dB"' in GUI
     assert 'Overall Correlation",r.stereo_correlation,"",3' in GUI
-    assert 'Each measurement pair occupies one left-aligned line; separators are literal.' in GUI
-    assert '｜'+ ' in GUI
+    assert 'lab.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)' in GUI
+    assert '+"｜"+' in GUI
     assert 'TimeStamp：{timestamp}' in GUI
     assert 'if ext==".mp3":' in (ROOT / 'app' / 'analysis' / 'pipeline.py').read_text(encoding='utf-8')
     pipeline = (ROOT / 'app' / 'analysis' / 'pipeline.py').read_text(encoding='utf-8')
