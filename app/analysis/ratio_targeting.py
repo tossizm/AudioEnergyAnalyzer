@@ -58,6 +58,6 @@ def serialize_reference_json(data):
         values = data.get(key)
         if not isinstance(values, list) or len(values) != len(BANDS):
             raise ValueError(f"{key} は10個の値が必要です。")
-    serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\\n"
+    serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     json.loads(serialized)
     return serialized
