@@ -95,7 +95,8 @@ def test_ratio_json_generation_uses_custom_ratio_and_preserves_other_fields():
     assert 'target_db_from_ratio(effective,data["target_db"])' in ratio
     assert 'data["target_db"]=[round(float(v),2) for v in converted]' in ratio
     assert 'data["name"]=Path(path).stem' in ratio
-    assert 'json.dumps(data,ensure_ascii=False,indent=2)' in ratio
+    assert 'from app.analysis.ratio_targeting import serialize_reference_json' in ratio
+    assert 'Path(path).write_text(serialize_reference_json(data),encoding="utf-8")' in ratio
     assert 'QFileDialog.getSaveFileName' in ratio
 
 
