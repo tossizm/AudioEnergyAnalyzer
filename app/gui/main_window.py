@@ -683,7 +683,7 @@ class MainWindow(QMainWindow):
         top_result_row=QHBoxLayout()
         self.config_info=QLabel("リファレンスデータ：-"); self.config_info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); top_result_row.addWidget(self.config_info,1)
         rl.addLayout(top_result_row)
-        self.info=QLabel("ファイル未解析"); self.info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); self.info.setWordWrap(False); rl.addWidget(self.info)
+        self.info=QLabel("ファイル未解析"); self.info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); self.info.setWordWrap(False); info_font=QFont(self.font()); info_font.setPixelSize(12); self.info.setFont(info_font); rl.addWidget(self.info)
         action_layout=QVBoxLayout()
         action_top=QHBoxLayout()
         self.save_button=QPushButton("分析結果データ生成"); self.save_button.setEnabled(False)
