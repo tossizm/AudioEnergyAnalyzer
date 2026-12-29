@@ -11,7 +11,7 @@ SPECTRUM=(ROOT/"app/analysis/spectrum.py").read_text(encoding="utf-8")
 
 def test_integrated_lufs_field_and_display_order():
     assert "integrated_lufs" in MODEL
-    keys='("Peak", "RMS", "TruePeak", "Integrated LUFS", "クレストファクター", "全体相関")'
+    keys='metric_order=(("Peak","RMS"),("TruePeak","Integrated LUFS"),("クレストファクター","全体相関"))'
     assert keys in GUI
     assert '"Integrated LUFS"' in GUI
 
