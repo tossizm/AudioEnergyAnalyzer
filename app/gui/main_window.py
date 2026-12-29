@@ -646,7 +646,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("AudioEnergyAnalyzer EQ")
         self.resize(550,550)
-        self.setMinimumSize(360,400)
+        self.setMinimumSize(550,400)
         base=QFont("Segoe UI")
         system_size=QApplication.font().pointSizeF()
         base_size=system_size if system_size>0 else 10.0
@@ -708,7 +708,7 @@ class MainWindow(QMainWindow):
             for col_idx,key in enumerate(pair):
                 lab=QLabel(f"{key}：-")
                 lab.setAlignment(Qt.AlignCenter)
-                lab.setMinimumHeight(28)
+                lab.setMinimumHeight(52)
                 self.metric_labels[key]=lab
                 self.metrics_grid.addWidget(lab,row_idx,col_idx)
         rl.addLayout(self.metrics_grid)
