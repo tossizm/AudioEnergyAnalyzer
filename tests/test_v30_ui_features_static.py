@@ -65,3 +65,9 @@ def test_all_buttons_share_auto_fitted_14px_size():
     assert 'fm.horizontalAdvance(button.text())+28' in GUI
     assert 'fm.height()+14' in GUI
     assert 'button.setFixedSize(max_button_width,max_button_height)' in GUI
+
+
+def test_band_customization_positioning_defines_height_before_use():
+    block = GUI[GUI.index('    def _position_all(self):'):GUI.index('    def resizeEvent(self,event):', GUI.index('    def _position_all(self):'))]
+    assert 'h=self.height() or 550' in block
+    assert 'y=h-40-button_h*len(buttons)-gap*(len(buttons)-1)' in block
