@@ -310,9 +310,9 @@ class BandCustomizationPage(QWidget):
         gap_num_hz=4; gap_hz_tilde=fw; gap_tilde_box=max(1,fw//2); gap_box_hz=max(1,fw//2)
         total=min_w+gap_num_hz+unit_w+gap_hz_tilde+tilde_w+gap_tilde_box+box_w+gap_box_hz+unit_w
         x0=int((w-total)/2)
-        y0=73
+        y0=35
         row_h=27
-        row_gap=1
+        row_gap=0
         for i,row in enumerate(self.rows):
             y=y0+i*(row_h+row_gap)
             x=x0
@@ -322,7 +322,7 @@ class BandCustomizationPage(QWidget):
             row["max"].setGeometry(x,y,box_w,row_h); x+=box_w+gap_box_hz
             row["unit2"].setGeometry(x,y,unit_w,row_h)
 
-        self.status.setGeometry(margin,280,w-margin*2,24)
+        self.status.setGeometry(margin,306,w-margin*2,22)
         buttons=(self.home_button,self.apply_button,self.save_settings_button,self.load_settings_button,self.default_settings_button)
         button_h=max(b.height() for b in buttons); gap=5
         y=h-40-button_h*len(buttons)-gap*(len(buttons)-1)
