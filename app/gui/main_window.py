@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem,
     QFrame, QPushButton, QFileDialog, QHBoxLayout, QHeaderView,
     QAbstractItemView, QMessageBox, QStackedWidget, QLineEdit, QGridLayout,
-    QDialog, QDialogButtonBox, QApplication, QProgressBar
+    QApplication, QProgressBar
 )
 from PySide6.QtCore import Signal, Qt, QThread, QObject, QSettings, QTimer, QElapsedTimer
 from PySide6.QtGui import QFont, QColor, QShortcut
@@ -636,57 +636,6 @@ class ReferenceWorker(QObject):
         except Exception as e:self.failed.emit(str(e))
 
 
-class RatioEQDialog(QDialog):
-    def __init__(self, result, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("10バンド比率EQ調整結果")
-        self.resize(980,620)
-        lay=QVBoxLayout(self); lay.setContentsMargins(12,12,12,12)
-        status="収束しました" if result.converged else "許容誤差内へ収束しませんでした"
-        head=QLabel(f"{status}　|　反復回数：{result.iterations}　|　最大誤差：{result.max_abs_error_pct:.3f} %")
-        head.setStyleSheet("font-weight:bold;")
-        lay.addWidget(head)
-        table=QTableWidget(10,6,self)
-        table.setHorizontalHeaderLabels(["Band","Pre %","Target %","Post %","Diff %","EQ"])
-        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        table.horizontalHeader().setStretchLastSection(True)
-        table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        for i,(lo,hi,name) in enumerate(__import__('app.analysis.spectrum',fromlist=['BANDS']).BANDS):
-            gain=float(result.eq_gains_db[i])
-            vals=[f"{int(lo)} ~ {int(hi)} Hz",f"{result.pre_pct[i]:.2f} %",f"{result.target_pct[i]:.2f} %",f"{result.post_pct[i]:.2f} %",f"{result.residual_pct[i]:+.2f} %",f"{gain:+.2f} dB" if abs(gain)>=0.01 else "0.00 dB"]
-            for j,v in enumerate(vals):
-                item=QTableWidgetItem(v); item.setTextAlignment(Qt.AlignCenter); table.setItem(i,j,item)
-        lay.addWidget(table)
-        note=QLabel("このEQは既存のtarget_db判定とは独立した、10バンド比率一致用の推奨EQです。音源ファイル自体は変更しません。")
-        note.setWordWrap(True); lay.addWidget(note)
-        buttons=QDialogButtonBox(QDialogButtonBox.Close)
-        buttons.rejected.connect(self.reject); buttons.accepted.connect(self.accept)
-        lay.addWidget(buttons)
-
-
-class RatioEQWorker(QObject):
-    finished=Signal(object); failed=Signal(str); progress=Signal(str,int)
-    def __init__(self,path,target_pct):
-        super().__init__(); self.path=Path(path); self.target_pct=target_pct
-    def run(self):
-        try:
-            from app.analysis.spectrum import load_audio
-            from app.analysis.ratio_targeting import optimize_ratio_eq
-            ext=self.path.suffix.lower()
-            if ext==".mp3":
-                self.progress.emit("decode",0)
-                x,sr=load_audio(self.path,lambda p:self.progress.emit("decode",p))
-            else:
-                self.progress.emit("load",0)
-                x,sr=load_audio(self.path,lambda p:self.progress.emit("load",p))
-            self.progress.emit("ratio",10)
-            result=optimize_ratio_eq(x,sr,self.target_pct)
-            self.progress.emit("ratio",100)
-            self.finished.emit(result)
-        except Exception as e:
-            self.failed.emit(str(e))
-
-
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -698,7 +647,7 @@ class MainWindow(QMainWindow):
         base_size=system_size if system_size>0 else 10.0
         base.setPointSizeF(base_size*0.66)
         self.setFont(base)
-        self.current_result=None; self.current_ratio_target=None; self.thread=None; self.worker=None
+        self.current_result=None; self.thread=None; self.worker=None
         self.stack=QStackedWidget(); self.setCentralWidget(self.stack)
 
         self._load_band_settings()
@@ -843,7 +792,7 @@ class MainWindow(QMainWindow):
     def start_analysis(self,path):
         if self.thread is not None:return
         self.current_audio_path=Path(path)
-        self.current_result=None; self.ratio_result=None; self.save_button.setEnabled(False); self.reference_button.setEnabled(False); self.ratio_eq_button.setEnabled(False); self.table.clearContents(); self.table.setRowCount(0); self.ratio_status.setVisible(False)
+        self.current_result=None; self.save_button.setEnabled(False); self.reference_button.setEnabled(False); self.table.clearContents(); self.table.setRowCount(0)
         for key in self.metric_labels: self.metric_labels[key].setText(f"{key}：-")
         self.stack.setCurrentWidget(self.progress_page)
         ext=self.current_audio_path.suffix.lower()
@@ -866,63 +815,7 @@ class MainWindow(QMainWindow):
             overall=30+int(float(pct)*0.70)
         self.progress_page.update(text,overall)
 
-    def analysis_finished(self,r): self.progress_page.finish(); self.show_result(r); self.reference_button.setEnabled(True); self.ratio_eq_button.setEnabled(True); self.stack.setCurrentWidget(self.result)
-
-    def _ratio_target_available(self):
-        from app.analysis.ratio_targeting import validate_ratio_target
-        raw=QSettings("ClubAudioAnalyzer","ClubAudioAnalyzer").value("ratio_target_percent","")
-        if not raw: return False
-        try:
-            validate_ratio_target(json.loads(raw)); return True
-        except Exception:
-            return False
-
-    def _current_ratio_target(self):
-        from app.analysis.ratio_targeting import default_ratio_from_target_db, validate_ratio_target
-        data=json.loads(self.drop.current_config_path().read_text(encoding="utf-8"))
-        vals=default_ratio_from_target_db(data.get("target_db",[]))
-        return validate_ratio_target(vals).tolist()
-
-    def start_ratio_eq(self):
-        if self.current_result is None or self.ratio_thread is not None: return
-        target=self._current_ratio_target()
-        self.ratio_result=None
-        self.ratio_eq_button.setEnabled(False); self.save_button.setEnabled(False); self.reference_button.setEnabled(False)
-        self.progress_page.start("④ 目標比率EQを計算中です")
-        path=getattr(self,"current_audio_path",None)
-        if not path:
-            self.ratio_eq_button.setEnabled(True); return
-        self.ratio_thread=QThread(self); self.ratio_worker=RatioEQWorker(path,target); self.ratio_worker.moveToThread(self.ratio_thread)
-        self.ratio_thread.started.connect(self.ratio_worker.run); self.ratio_worker.progress.connect(self.update_ratio_progress)
-        self.ratio_worker.finished.connect(self.ratio_eq_finished); self.ratio_worker.failed.connect(self.ratio_eq_failed)
-        self.ratio_worker.finished.connect(self.ratio_thread.quit); self.ratio_worker.failed.connect(self.ratio_thread.quit)
-        self.ratio_thread.finished.connect(self.ratio_worker.deleteLater); self.ratio_thread.finished.connect(self.ratio_thread_cleanup)
-        self.stack.setCurrentWidget(self.progress_page); self.ratio_thread.start()
-
-    def update_ratio_progress(self,stage,pct):
-        if stage in ("decode", "load"):
-            text="④ オーディオをデコード中です" if stage=="decode" else "④ オーディオを読み込み中です"
-            overall=int(float(pct)*0.30)
-        else:
-            text="④ 目標比率EQを計算中です"
-            overall=30+int(float(pct)*0.70)
-        self.progress_page.update(text,overall)
-
-    def ratio_eq_finished(self,result):
-        self.progress_page.finish()
-        self.ratio_result=result; self.stack.setCurrentWidget(self.result)
-        self.ratio_status.setText(f"目標比率EQ：最大誤差 {result.max_abs_error_pct:.3f} % / 反復 {result.iterations} / {'収束' if result.converged else '未収束'}")
-        self.ratio_status.setStyleSheet("color:#ED1A3D;font-weight:bold;")
-        self.ratio_status.setVisible(True); self.ratio_eq_button.setEnabled(True); self.save_button.setEnabled(True); self.reference_button.setEnabled(True)
-        dlg=RatioEQDialog(result,self); dlg.exec()
-
-    def ratio_eq_failed(self,msg):
-        self.progress_page.finish()
-        QMessageBox.critical(self,"Ratio EQ Error",msg); self.stack.setCurrentWidget(self.result); self.ratio_eq_button.setEnabled(True); self.save_button.setEnabled(True); self.reference_button.setEnabled(True)
-
-    def ratio_thread_cleanup(self):
-        if getattr(self,"ratio_thread",None): self.ratio_thread.deleteLater()
-        self.ratio_thread=None; self.ratio_worker=None
+    def analysis_finished(self,r): self.progress_page.finish(); self.show_result(r); self.reference_button.setEnabled(True); self.stack.setCurrentWidget(self.result)
 
     def generate_reference(self):
         if self.current_result is None or self.thread is not None:
@@ -972,7 +865,7 @@ class MainWindow(QMainWindow):
         self.reference_button.setEnabled(True); self.save_button.setEnabled(True)
 
     def return_home(self):
-        if self.thread is not None or getattr(self,"reference_thread",None) is not None or getattr(self,"ratio_thread",None) is not None:
+        if self.thread is not None or getattr(self,"reference_thread",None) is not None:
             return
         if self.stack.currentWidget() is self.result and self.current_result is not None:
             box=QMessageBox(self)
@@ -992,8 +885,8 @@ class MainWindow(QMainWindow):
                     return
             elif box.clickedButton() is not no:
                 return
-        self.current_result=None; self.current_audio_path=None; self.ratio_result=None
-        self.save_button.setEnabled(False); self.reference_button.setEnabled(False); self.ratio_eq_button.setEnabled(False); self.ratio_status.setVisible(False)
+        self.current_result=None; self.current_audio_path=None
+        self.save_button.setEnabled(False); self.reference_button.setEnabled(False)
         self.table.clearContents(); self.table.setRowCount(0)
         self.progress_page.stage_label.setText("")
         self.progress_page.elapsed_label.setText("経過時間：00:00")
@@ -1014,7 +907,7 @@ class MainWindow(QMainWindow):
             text=f"{value:+.{decimals}f}" if label in ("Peak","TruePeak","全体相関") else f"{value:.{decimals}f}"
         else:
             text=str(value)
-        return f'<span>{label}： </span><span style="color:#ED1A3D;font-size:150%;font-weight:700">{text}</span><span> {unit}</span>'
+        return f'<span>{label}： </span><span style="color:#ED1A3D;font-size:262.5%;font-weight:700">{text}</span><span> {unit}</span>'
 
     def show_result(self,r):
         self.current_result=r; self.save_button.setEnabled(True)
@@ -1090,11 +983,5 @@ class MainWindow(QMainWindow):
             idx=r.bands.index(b)
             corr=r.band_correlations[idx] if getattr(r,"band_correlations",None) else 0.0
             lines.append(f"{int(b.low)} ~ {int(b.high)} Hz | {b.energy_occupancy_pct:.2f} % | {corr:+.3f} | {b.post_energy_occupancy_pct:.2f} % | {eq_text} | {b.diff_db:+.2f} dB | {b.sample_db:+.2f} dB | {b.target_db:+.2f} dB")
-        if getattr(self,"ratio_result",None) is not None:
-            rr=self.ratio_result
-            lines += ["", "RATIO TARGET EQ", "-"*128, f"Converged : {rr.converged}", f"Iterations : {rr.iterations}", f"Max Error : {rr.max_abs_error_pct:.3f} %", "Band | Pre % | Target % | Post % | Residual % | EQ"]
-            from app.analysis.spectrum import BANDS
-            for i,(lo,hi,name) in enumerate(BANDS):
-                lines.append(f"{int(lo)} ~ {int(hi)} Hz | {rr.pre_pct[i]:.2f} % | {rr.target_pct[i]:.2f} % | {rr.post_pct[i]:.2f} % | {rr.residual_pct[i]:+.2f} % | {rr.eq_gains_db[i]:+.2f} dB")
         Path(path).write_text("\n".join(lines),encoding="utf-8")
         return True
