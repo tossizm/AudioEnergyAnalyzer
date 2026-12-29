@@ -730,6 +730,10 @@ class MainWindow(QMainWindow):
             bf=button.font(); bf.setPixelSize(11); button.setFont(bf)
             button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:4px 8px").replace("padding:10px 18px","padding:4px 8px"))
             button.setMinimumHeight(28)
+            button.setMinimumWidth(button.sizeHint().width())
+        self.drop._position_widgets()
+        self.band_page._position_all()
+        self.ratio_page._position_all()
         self.stack.setCurrentWidget(self.drop)
 
     @staticmethod
@@ -964,7 +968,7 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _metric_html(label, value, unit, decimals=2):
         if isinstance(value, float):
-            text=f"{value:+.{decimals}f}" if label in ("Peak","TruePeak","全体相関") else f"{value:.{decimals}f}"
+            text=f"{value:+.{decimals}f}" if label in ("Peak","TruePeak","Overall Correlation","全体相関") else f"{value:.{decimals}f}"
         else:
             text=str(value)
         return f'<span>{label} : </span><span style="color:#ED1A3D;font-size:150%;font-weight:700">{text}</span><span> {unit}</span>'
