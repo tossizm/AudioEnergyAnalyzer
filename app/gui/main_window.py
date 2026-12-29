@@ -373,7 +373,6 @@ class BandCustomizationPage(QWidget):
                 row["min"].setText(prev if prev.isascii() and prev.isdigit() else "")
 
         self.apply_button.setVisible(valid)
-        self.generate_button.setVisible(valid)
         if valid:
             self.status.setText("設定可能です。")
             self.status.setStyleSheet("background:transparent;border:1px solid #FFFFFF;color:#FFFFFF;font-weight:bold;")
