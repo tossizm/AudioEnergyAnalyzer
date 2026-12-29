@@ -42,3 +42,22 @@ def target_db_from_ratio(target_pct, reference_target_db):
     raw_db = 10.0 * np.log10(np.maximum(pct, 1e-12) / 100.0)
     return raw_db + (float(np.mean(reference)) - float(np.mean(raw_db)))
 
+
+
+
+def serialize_reference_json(data):
+    """Serialize a reference JSON document and verify it can be parsed back."""
+    import json
+
+    if not isinstance(data, dict):
+        raise ValueError("リファレンスデータはJSONオブジェクトである必要があります。")
+    target_db = data.get("target_db")
+    if not isinstance(target_db, list) or len(target_db) != len(BANDS):
+        raise ValueError("target_db は10個の値が必要です。")
+    for key in ("tolerance_db", "priority_weight"):
+        values = data.get(key)
+        if not isinstance(values, list) or len(values) != len(BANDS):
+            raise ValueError(f"{key} は10個の値が必要です。")
+    serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\\n"
+    json.loads(serialized)
+    return serialized
