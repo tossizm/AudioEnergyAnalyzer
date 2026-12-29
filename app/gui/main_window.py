@@ -650,13 +650,13 @@ class MainWindow(QMainWindow):
         base=QFont("Segoe UI")
         system_size=QApplication.font().pointSizeF()
         base_size=system_size if system_size>0 else 10.0
-        base.setPointSizeF(base_size*0.66)
+        base.setPointSizeF(base_size*1.32)
         self.setFont(base)
         self.current_result=None; self.thread=None; self.worker=None
         self.stack=QStackedWidget(); self.setCentralWidget(self.stack)
 
         self._load_band_settings()
-        startup_size=base_size*0.88
+        startup_size=base_size*1.76
         startup_font=QFont("Segoe UI"); startup_font.setPointSizeF(startup_size)
 
         self.drop=DropArea()
