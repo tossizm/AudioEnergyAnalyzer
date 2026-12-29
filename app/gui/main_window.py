@@ -21,7 +21,6 @@ class DropArea(QFrame):
     file_dropped=Signal(str)
     json_dropped=Signal(str)
     band_customization_requested=Signal()
-    ratio_reference_requested=Signal()
 
     def __init__(self):
         super().__init__()
@@ -39,9 +38,6 @@ class DropArea(QFrame):
 
         self.set_genre_button=QPushButton("リファレンスデータ設定", self)
         self.set_genre_button.clicked.connect(self.choose_config)
-
-        self.ratio_button=QPushButton("比率リファレンス設定", self)
-        self.ratio_button.clicked.connect(self.ratio_reference_requested.emit)
 
         self.band_button=QPushButton("帯域カスタマイズ", self)
         self.band_button.clicked.connect(self.band_customization_requested.emit)
@@ -61,7 +57,6 @@ class DropArea(QFrame):
         by=h-pad-50
         bw=271
         self.set_genre_button.setGeometry(pad,by,bw,50)
-        self.ratio_button.setGeometry((w-bw)//2,by,bw,50)
         self.band_button.setGeometry(w-pad-bw,by,bw,50)
 
     def _settings(self):
@@ -696,29 +691,27 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("AudioEnergyAnalyzer EQ")
-        self.resize(1100,550)
-        self.setMinimumSize(700,400)
+        self.resize(550,550)
+        self.setMinimumSize(360,400)
         base=QFont("Segoe UI")
         system_size=QApplication.font().pointSizeF()
         base_size=system_size if system_size>0 else 10.0
-        base.setPointSizeF(base_size*1.32)
+        base.setPointSizeF(base_size*0.66)
         self.setFont(base)
-        self.current_result=None; self.current_ratio_target=None; self.ratio_result=None; self.thread=None; self.worker=None; self.ratio_thread=None; self.ratio_worker=None
+        self.current_result=None; self.current_ratio_target=None; self.thread=None; self.worker=None
         self.stack=QStackedWidget(); self.setCentralWidget(self.stack)
 
         self._load_band_settings()
-        startup_size=base_size*1.76
+        startup_size=base_size*0.88
         startup_font=QFont("Segoe UI"); startup_font.setPointSizeF(startup_size)
 
         self.drop=DropArea()
         self.drop.file_dropped.connect(self.start_analysis)
         self.drop.band_customization_requested.connect(self.open_band_customization)
-        self.drop.ratio_reference_requested.connect(self.open_ratio_reference)
-        for w in (self.drop,self.drop.label,self.drop.applied,self.drop.set_genre_button,self.drop.ratio_button,self.drop.band_button):
+        for w in (self.drop,self.drop.label,self.drop.applied,self.drop.set_genre_button,self.drop.band_button):
             w.setFont(startup_font)
-        self._scale_button(self.drop.set_genre_button,1.5)
-        self._scale_button(self.drop.ratio_button,1.5)
-        self._scale_button(self.drop.band_button,1.5)
+        self._scale_button(self.drop.set_genre_button,0.75)
+        self._scale_button(self.drop.band_button,0.75)
         self.stack.addWidget(self.drop)
 
         self.progress_page=ProcessingProgressPage(startup_font)
@@ -728,10 +721,6 @@ class MainWindow(QMainWindow):
         self.band_page.home_requested.connect(self.return_home)
         self.band_page.applied.connect(self.band_settings_applied)
         self.stack.addWidget(self.band_page)
-        self.ratio_page=RatioReferencePage(startup_font, self.drop.current_config_path)
-        self.ratio_page.home_requested.connect(self.return_home)
-        self.ratio_page.applied.connect(self.ratio_settings_applied)
-        self.stack.addWidget(self.ratio_page)
         self._apply_band_page_sizes()
 
         self.result=QWidget(); rl=QVBoxLayout(self.result); rl.setContentsMargins(12,12,12,12)
