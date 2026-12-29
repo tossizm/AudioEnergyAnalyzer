@@ -16,9 +16,8 @@ def test_band_save_uses_current_input_values_not_global_defaults():
 
 
 def test_all_band_customization_buttons_are_at_bottom():
-    assert 'button_h=28; gap=8' in GUI
-    assert 'top_y=550-40-button_h*2-gap' in GUI
-    assert 'second_y=top_y+button_h+gap' in GUI
+    assert 'buttons=(self.home_button,self.apply_button,self.save_settings_button,self.load_settings_button,self.default_settings_button)' in GUI
+    assert 'y=h-40-button_h*len(buttons)-gap*(len(buttons)-1)' in GUI
 
 
 def test_band_input_style_is_black_white_border_yellow_text():
@@ -40,6 +39,10 @@ def test_analysis_navigation_prompt_and_save_task():
 
 def test_metric_value_font_and_global_button_font():
     assert 'font-size:150%;font-weight:700' in GUI
-    assert 'bf.setPixelSize(11)' in GUI
-    assert 'Overall Correlation' in GUI
+    assert 'bf.setPixelSize(14)' in GUI
+    assert '｜\\nTimeStamp：' in GUI
+    assert 'AlignLeft|Qt.AlignVCenter' in GUI
+    assert '｜'+ ' in GUI
+    assert 'max_button_width=max(max_button_width,int(fm.horizontalAdvance(button.text())+28))' in GUI
+    assert 'button.setFixedSize(max_button_width,max_button_height)' in GUI
     assert 'background:#ED1A3D;color:#FFFFFF' in GUI
