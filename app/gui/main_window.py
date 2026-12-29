@@ -450,12 +450,11 @@ class RatioReferencePage(QWidget):
             unit.setGeometry(290,0,25,row_h)
         self.total.setGeometry(0,top+10*(row_h+row_gap)+5,w,22)
         self.status.setGeometry(margin,top+10*(row_h+row_gap)+29,w-margin*2,22)
-        buttons=(self.home_button,self.apply_button,self.default_button)
-        button_h=max(b.height() for b in buttons); gap=8
-        y=h-margin-button_h*len(buttons)-gap*(len(buttons)-1)
-        for button in buttons:
-            button.setGeometry((w-button.width())//2,y,button.width(),button_h)
-            y+=button_h+gap
+        button_h=max(self.home_button.height(),self.apply_button.height(),self.default_button.height())
+        by=h-margin-button_h
+        self.home_button.setGeometry(margin,by,self.home_button.width(),button_h)
+        self.default_button.setGeometry(w-margin-self.default_button.width(),by,self.default_button.width(),button_h)
+        self.apply_button.setGeometry((w-self.apply_button.width())//2,by-button_h-8,self.apply_button.width(),button_h)
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
@@ -641,8 +640,8 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("AudioEnergyAnalyzer EQ")
-        self.resize(550,550)
-        self.setMinimumSize(550,550)
+        self.resize(550,650)
+        self.setMinimumSize(550,650)
         base=QFont("Segoe UI")
         system_size=QApplication.font().pointSizeF()
         base_size=system_size if system_size>0 else 10.0
