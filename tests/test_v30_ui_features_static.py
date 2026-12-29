@@ -16,7 +16,7 @@ def test_band_save_uses_current_input_values_not_global_defaults():
 
 
 def test_band_settings_buttons_moved_up_40px():
-    assert 'sx=w-margin-190; sy=195; bw=190; bh=42; gap=12' in GUI
+    assert 'sx=w-margin-95; sy=195; bw=95; bh=21; gap=6' in GUI
 
 
 def test_band_input_style_is_black_white_border_yellow_text():
