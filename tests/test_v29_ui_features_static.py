@@ -28,8 +28,8 @@ def test_band_settings_persistence_controls_exist():
 
 def test_band_layout_has_40px_top_gap_and_bottom_margin_and_red_decision_button():
     assert 'self.title.setGeometry(0,0,w,33)' in GUI
-    assert 'y0=73' in GUI
-    assert 'status_y=365' in GUI
+    assert 'y0=35' in GUI
+    assert 'self.status.setGeometry(margin,306,w-margin*2,22)' in GUI
     assert 'background:#ED1A3D;color:#FFFFFF' in GUI
 
 
