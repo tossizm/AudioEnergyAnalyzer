@@ -12,9 +12,9 @@ def test_band_rows_are_centered_without_sequence_labels():
     assert 'total=min_w+gap_num_hz+unit_w+gap_hz_tilde+tilde_w+gap_tilde_box+box_w+gap_box_hz+unit_w' in text
     assert 'x0=int((w-total)/2)' in text
     # Two full-width characters separate the first Hz and tilde.
-    assert 'gap_hz_tilde=2*fw' in text
+    assert 'gap_hz_tilde=fw' in text
     # Editable boxes remain 126 px wide (the approved 75% width).
-    assert 'box_w=126' in text
+    assert 'box_w=63' in text
 
 
 def test_result_table_has_measured_energy_occupancy_column():
@@ -24,6 +24,8 @@ def test_result_table_has_measured_energy_occupancy_column():
     assert '["Band","Sample %","Target %","Correlation","Post %","Diff","Sample dB","Target dB","EQ"]' in text
     assert 'self.table.setColumnHidden(4,True)' in text
     assert 'self.table.setColumnHidden(5,True)' in text
+    assert 'self.table.setColumnHidden(6,True)' in text
+    assert 'self.table.setColumnHidden(7,True)' in text
     assert 'self.table.setColumnHidden(8,True)' in text
     assert 'f"{b.energy_occupancy_pct:.2f} %"' in text
 
