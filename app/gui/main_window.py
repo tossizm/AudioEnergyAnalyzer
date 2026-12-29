@@ -694,7 +694,7 @@ class MainWindow(QMainWindow):
         action_layout.addLayout(action_top)
         action_bottom=QHBoxLayout(); action_bottom.addStretch()
         self.home_button=QPushButton("初期画面に戻る"); self.home_button.clicked.connect(self.return_home); action_bottom.addWidget(self.home_button); action_bottom.addStretch()
-        action_layout.addLayout(action_bottom); rl.addLayout(action_layout)
+        action_layout.addLayout(action_bottom)
         self.metrics_grid=QGridLayout()
         self.metrics_grid.setContentsMargins(0,0,0,0); self.metrics_grid.setVerticalSpacing(0)
         self.metric_labels={}
@@ -705,6 +705,7 @@ class MainWindow(QMainWindow):
         self.metric_labels["Integrated LUFS"]=self.metric_labels["TruePeak"]
         self.metric_labels["Overall Correlation"]=self.metric_labels["Crest Factor"]
         rl.addLayout(self.metrics_grid)
+        rl.addLayout(action_layout)
         self.table=QTableWidget(0,9); self.table.setHorizontalHeaderLabels(["Band","Sample %","Target %","Correlation","Post %","Diff","Sample dB","Target dB","EQ"])
         # Match the lower table's text size to the base font used by the Peak–overall-correlation metric row.
         self.table.setFont(self.metric_labels["Peak"].font())
@@ -962,7 +963,7 @@ class MainWindow(QMainWindow):
             text=f"{value:+.{decimals}f}" if label in ("Peak","TruePeak","Overall Correlation","全体相関") else f"{value:.{decimals}f}"
         else:
             text=str(value)
-        return f'<span>{label} : </span><span style="color:#ED1A3D;font-size:150%;font-weight:700">{text}</span><span> {unit}</span>'
+        return f'<span>{label} : </span><span style="color:#ED1A3D;font-size:150%;font-weight:700">{text}</span><span>{(" "+unit) if unit else ""}</span>'
 
     def show_result(self,r):
         self.current_result=r; self.save_button.setEnabled(True)
@@ -973,6 +974,7 @@ class MainWindow(QMainWindow):
         elapsed_text=f"{elapsed//60:02d}:{elapsed%60:02d}"
         timestamp=datetime.now().astimezone().isoformat(timespec="seconds")
         self.info.setText(f"{Path(r.filename).name} ｜  {m}m{s}s ｜ Analyze : {elapsed_text} ｜\nTimeStamp：{timestamp}")
+        self.info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)
         self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2)+"｜"+self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
         self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2)+"｜"+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
         self.metric_labels["Crest Factor"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2)+"｜"+self._metric_html("Overall Correlation",r.stereo_correlation,"",3))
