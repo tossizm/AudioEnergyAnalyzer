@@ -373,6 +373,7 @@ class BandCustomizationPage(QWidget):
                 row["min"].setText(prev if prev.isascii() and prev.isdigit() else "")
 
         self.apply_button.setVisible(valid)
+        self.generate_button.setVisible(valid)
         if valid:
             self.status.setText("設定可能です。")
             self.status.setStyleSheet("background:transparent;border:1px solid #FFFFFF;color:#FFFFFF;font-weight:bold;")
@@ -412,14 +413,17 @@ class RatioReferencePage(QWidget):
         self.status=QLabel("10バンドの合計を100.00%にしてください。", self); self.status.setFont(font); self.status.setAlignment(Qt.AlignCenter)
         self.home_button=QPushButton("初期画面へ戻る", self)
         self.apply_button=QPushButton("比率リファレンス設定を決定", self)
+        self.generate_button=QPushButton("リファレンスデータ(.json)生成", self)
         self.default_button=QPushButton("デフォルトに戻す", self)
-        for b in (self.home_button,self.apply_button,self.default_button):
+        for b in (self.home_button,self.apply_button,self.generate_button,self.default_button):
             b.setFont(font); b.setMinimumHeight(max(22,int(font.pointSize()/2)+10))
         self.home_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.default_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.apply_button.setStyleSheet("QPushButton{background:#ED1A3D;color:#FFFFFF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
+        self.generate_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.home_button.clicked.connect(self.home_requested.emit)
         self.apply_button.clicked.connect(self._apply)
+        self.generate_button.clicked.connect(self._generate_reference_json)
         self.default_button.clicked.connect(self._restore_default)
         self._position_all()
         self._validate()
@@ -456,6 +460,7 @@ class RatioReferencePage(QWidget):
         self.home_button.setGeometry(margin,by,self.home_button.width(),button_h)
         self.default_button.setGeometry(w-margin-self.default_button.width(),by,self.default_button.width(),button_h)
         self.apply_button.setGeometry((w-self.apply_button.width())//2,by-button_h-8,self.apply_button.width(),button_h)
+        self.generate_button.setGeometry((w-self.generate_button.width())//2,by-2*button_h-14,self.generate_button.width(),button_h)
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
@@ -524,6 +529,42 @@ class RatioReferencePage(QWidget):
     def values(self):
         if not self._validate(): return None
         return [float(e.text().strip()) for e in self.inputs]
+
+    def _effective_values(self, vals):
+        from app.analysis.ratio_targeting import validate_ratio_target
+        original=getattr(self,"reference_original_values",None)
+        precise=getattr(self,"reference_precise_values",None)
+        if original is not None and precise is not None:
+            vals=[float(precise[i]) if abs(float(vals[i])-float(original[i]))<1e-9 else float(vals[i]) for i in range(10)]
+        total=sum(vals)
+        if total<=0:
+            raise ValueError("比率合計が0です。")
+        return validate_ratio_target([v*100.0/total for v in vals]).tolist()
+
+    def _generate_reference_json(self):
+        from app.analysis.ratio_targeting import target_db_from_ratio
+        vals=self.values()
+        if vals is None:
+            return
+        try:
+            source=Path(self.reference_path_provider())
+            data=json.loads(source.read_text(encoding="utf-8"))
+            if not isinstance(data,dict) or "target_db" not in data:
+                raise ValueError("元のリファレンスJSONに target_db がありません。")
+            effective=self._effective_values(vals)
+            converted=target_db_from_ratio(effective,data["target_db"])
+            data["target_db"]=[round(float(v),2) for v in converted]
+            default_name=f"{data.get('name',source.stem)}_custom.json"
+            path,_=QFileDialog.getSaveFileName(self,"リファレンスデータ(.json)生成",default_name,"JSON Files (*.json)")
+            if not path:
+                return
+            if not path.lower().endswith(".json"):
+                path += ".json"
+            data["name"]=Path(path).stem
+            Path(path).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+            QMessageBox.information(self,"JSON生成完了",f"リファレンスデータを保存しました。\\n{path}")
+        except Exception as exc:
+            QMessageBox.critical(self,"JSON生成エラー",f"リファレンスデータを生成できません：{exc}")
 
     def _apply(self):
         vals=self.values()
