@@ -2,19 +2,6 @@ import numpy as np
 from app.analysis.spectrum import BANDS
 
 
-@dataclass
-class RatioEQResult:
-    pre_pct: np.ndarray
-    target_pct: np.ndarray
-    post_pct: np.ndarray
-    residual_pct: np.ndarray
-    eq: List[EQRecommendation]
-    converged: bool
-    iterations: int
-    max_abs_error_pct: float
-    eq_gains_db: np.ndarray
-
-
 def validate_ratio_target(target_pct):
     vals = np.asarray(target_pct, dtype=float)
     if vals.shape != (len(BANDS),):
