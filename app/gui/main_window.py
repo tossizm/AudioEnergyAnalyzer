@@ -21,6 +21,7 @@ class DropArea(QFrame):
     file_dropped=Signal(str)
     json_dropped=Signal(str)
     band_customization_requested=Signal()
+    ratio_reference_requested=Signal()
 
     def __init__(self):
         super().__init__()
@@ -38,6 +39,9 @@ class DropArea(QFrame):
 
         self.set_genre_button=QPushButton("リファレンスデータ設定", self)
         self.set_genre_button.clicked.connect(self.choose_config)
+
+        self.ratio_button=QPushButton("比率リファレンス設定", self)
+        self.ratio_button.clicked.connect(self.ratio_reference_requested.emit)
 
         self.band_button=QPushButton("帯域カスタマイズ", self)
         self.band_button.clicked.connect(self.band_customization_requested.emit)
@@ -57,6 +61,7 @@ class DropArea(QFrame):
         by=h-pad-25
         bw=max(136,int(w*0.247))
         self.set_genre_button.setGeometry(pad,by,bw,25)
+        self.ratio_button.setGeometry((w-bw)//2,by,bw,25)
         self.band_button.setGeometry(w-pad-bw,by,bw,25)
 
     def _settings(self):
@@ -657,10 +662,12 @@ class MainWindow(QMainWindow):
         self.drop=DropArea()
         self.drop.file_dropped.connect(self.start_analysis)
         self.drop.band_customization_requested.connect(self.open_band_customization)
-        for w in (self.drop,self.drop.label,self.drop.applied,self.drop.set_genre_button,self.drop.band_button):
+        self.drop.ratio_reference_requested.connect(self.open_ratio_reference)
+        for w in (self.drop,self.drop.label,self.drop.applied,self.drop.set_genre_button,self.drop.ratio_button,self.drop.band_button):
             w.setFont(startup_font)
-        self._scale_button(self.drop.set_genre_button,0.75)
-        self._scale_button(self.drop.band_button,0.75)
+        self._scale_button(self.drop.set_genre_button,0.5)
+        self._scale_button(self.drop.ratio_button,0.5)
+        self._scale_button(self.drop.band_button,0.5)
         self.stack.addWidget(self.drop)
 
         self.progress_page=ProcessingProgressPage(startup_font)
@@ -671,6 +678,10 @@ class MainWindow(QMainWindow):
         self.band_page.applied.connect(self.band_settings_applied)
         self.stack.addWidget(self.band_page)
         self._apply_band_page_sizes()
+        self.ratio_page=RatioReferencePage(startup_font, self.drop.current_config_path)
+        self.ratio_page.home_requested.connect(self.return_home)
+        self.ratio_page.applied.connect(self.ratio_settings_applied)
+        self.stack.addWidget(self.ratio_page)
 
         self.result=QWidget(); rl=QVBoxLayout(self.result); rl.setContentsMargins(12,12,12,12)
         top_result_row=QHBoxLayout()
@@ -781,6 +792,46 @@ class MainWindow(QMainWindow):
             data["target_db"]=[round(float(v),2) for v in converted]
             config_path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
             self.current_ratio_target=effective
+            self.drop._update_applied()
+            self.stack.setCurrentWidget(self.drop)
+        except Exception as exc:
+            QMessageBox.critical(self,"比率リファレンス設定エラー",f"selected_config.json を更新できません：{exc}")
+
+    def open_ratio_reference(self):
+        from app.analysis.ratio_targeting import default_ratio_from_target_db
+        data=json.loads(self.drop.current_config_path().read_text(encoding="utf-8"))
+        vals=default_ratio_from_target_db(data.get("target_db",[])).tolist()
+        self.ratio_page.refresh_band_labels()
+        self.ratio_page.load_values(vals)
+        self.ratio_page.reference_precise_values=list(vals)
+        self.ratio_page.reference_original_values=self.ratio_page.values()
+        self.stack.setCurrentWidget(self.ratio_page)
+
+    def ratio_settings_applied(self,vals):
+        from app.analysis.ratio_targeting import default_ratio_from_target_db, target_db_from_ratio, validate_ratio_target
+        config_path=self.drop.current_config_path()
+        try:
+            data=json.loads(config_path.read_text(encoding="utf-8"))
+            original=getattr(self.ratio_page,"reference_original_values",None)
+            precise=getattr(self.ratio_page,"reference_precise_values",None)
+            if original is not None and precise is not None and all(abs(float(vals[i])-float(original[i]))<1e-9 for i in range(10)):
+                self.current_ratio_target=list(map(float,default_ratio_from_target_db(data.get("target_db",[]))))
+                self.stack.setCurrentWidget(self.drop)
+                return
+            effective=[]
+            for i,value in enumerate(vals):
+                if original is not None and precise is not None and abs(float(value)-float(original[i]))<1e-9:
+                    effective.append(float(precise[i]))
+                else:
+                    effective.append(float(value))
+            total=sum(effective)
+            if total<=0:
+                raise ValueError("比率合計が0です。")
+            effective=[v*100.0/total for v in effective]
+            effective=validate_ratio_target(effective).tolist()
+            converted=target_db_from_ratio(effective, data.get("target_db",[]))
+            data["target_db"]=[round(float(v),2) for v in converted]
+            config_path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
             self.drop._update_applied()
             self.stack.setCurrentWidget(self.drop)
         except Exception as exc:
@@ -953,6 +1004,8 @@ class MainWindow(QMainWindow):
                 self.table.setItem(i,j,it)
         self.table.setColumnHidden(4,True)
         self.table.setColumnHidden(5,True)
+        self.table.setColumnHidden(6,True)
+        self.table.setColumnHidden(7,True)
         self.table.setColumnHidden(8,True)
         self.table.resizeColumnsToContents()
         for col in range(self.table.columnCount()): self.table.setColumnWidth(col,self.table.columnWidth(col)+18)
