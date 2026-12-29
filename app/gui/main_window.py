@@ -58,7 +58,7 @@ class DropArea(QFrame):
         pad=40
         self.label.setGeometry(pad,125,w-pad*2,150)
         self.applied.setGeometry(pad,350,w-pad*2,80)
-        by=h-pad-25
+        by=h-pad-71
         bw=max(136,int(w*0.247))*3//2
         bh=38
         gap=8
@@ -467,8 +467,8 @@ class RatioReferencePage(QWidget):
         self.status.setGeometry(margin,top+10*(row_h+row_gap)+29,w-margin*2,22)
         by=h-margin-50
         self.home_button.setGeometry(margin,by,180,33)
-        self.default_button.setGeometry((w-180)//2,by,180,33)
-        self.apply_button.setGeometry(w-margin-263,by,263,33)
+        self.default_button.setGeometry(w-margin-180,by,180,33)
+        self.apply_button.setGeometry(margin,by-42,263,33)
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
