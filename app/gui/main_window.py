@@ -301,6 +301,7 @@ class BandCustomizationPage(QWidget):
 
     def _position_all(self):
         w=self.width() or 1100
+        h=self.height() or 550
         margin=40
         self.title.setGeometry(0,0,w,33)
 
