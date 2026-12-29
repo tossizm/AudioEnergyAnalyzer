@@ -60,6 +60,10 @@ def test_metric_values_are_150_percent_and_units_touch_separator():
     assert 'value_metric_pt=base_metric_pt*1.5' in GUI
     assert 'self._metric_html("Peak",r.peak_dbfs,"dBFS",2,value_metric_pt)' in GUI
     assert 'self._metric_html("RMS",r.rms_dbfs,"dBFS",2,value_metric_pt)' in GUI
+    assert 'self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2,value_metric_pt)' in GUI
+    assert 'self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2,value_metric_pt)' in GUI
+    assert 'self._metric_html("Crest Factor",r.crest_factor_db,"dB",2,value_metric_pt)' in GUI
+    assert 'self._metric_html("Overall Correlation",r.stereo_correlation,"",3,value_metric_pt)' in GUI
     assert '<span>{(" "+unit) if unit else ""}</span>' in GUI
     assert '+"｜"+' in GUI
 
