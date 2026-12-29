@@ -15,7 +15,8 @@ def test_selected_reference_is_saved_to_runtime_config_folder():
 def test_analysis_elapsed_time_is_shown_and_exported():
     assert "analysis_elapsed_seconds" in MODEL
     assert "time.perf_counter()" in GUI
-    assert "分析時間：" in GUI
+    assert "Analyze : {elapsed_text}" in GUI
+    assert "TimeStamp：{timestamp}" in GUI
     assert "Analysis Time :" in GUI
 
 
