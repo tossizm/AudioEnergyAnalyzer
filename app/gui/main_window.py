@@ -328,20 +328,21 @@ class BandCustomizationPage(QWidget):
         status_y=504
         status_h=0
         # Use a compact one-line status area, leaving the requested 40 px separation.
-        status_y=392
-        status_h=36
+        status_y=365
+        status_h=30
         self.status.setGeometry(margin,status_y,w-margin*2,status_h)
 
-        # Bottom controls: 40 px bottom margin. Home left; decision right.
-        button_y=550-40-42
-        self.home_button.setGeometry(margin,button_y,173,32)
-        self.apply_button.setGeometry(w-margin-231,button_y,231,32)
-
-        # Save / Apply / Default controls are vertically stacked at right-center.
-        sx=w-margin-143; sy=195; bw=143; bh=32; gap=9
-        self.save_settings_button.setGeometry(sx,sy,bw,bh)
-        self.load_settings_button.setGeometry(sx,sy+bh+gap,bw,bh)
-        self.default_settings_button.setGeometry(sx,sy+(bh+gap)*2,bw,bh)
+        # All five controls are grouped at the bottom in two rows.
+        button_h=28; gap=8
+        top_y=550-40-button_h*2-gap
+        self.home_button.setGeometry(margin,top_y,150,button_h)
+        self.apply_button.setGeometry(w-margin-190,top_y,190,button_h)
+        second_y=top_y+button_h+gap
+        widths=[self.save_settings_button.sizeHint().width(),self.load_settings_button.sizeHint().width(),self.default_settings_button.sizeHint().width()]
+        total=sum(widths)+gap*2
+        x=max(margin,(w-total)//2)
+        for button,bw in zip((self.save_settings_button,self.load_settings_button,self.default_settings_button),widths):
+            button.setGeometry(x,second_y,bw,button_h); x+=bw+gap
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
@@ -440,7 +441,7 @@ class RatioReferencePage(QWidget):
         from app.analysis.spectrum import BANDS
         for lo,hi,name in BANDS:
             row=QFrame(self); row.setStyleSheet("QFrame{background:#000000;border:0;}")
-            band=QLabel(name,row); band.setAlignment(Qt.AlignRight|Qt.AlignVCenter); band.setFont(self.font)
+            band=QLabel(name,row); band.setAlignment(Qt.AlignRight|Qt.AlignVCenter); band_font=QFont(self.font); band_font.setPointSizeF(max(5.0,band_font.pointSizeF()*0.8)); band.setFont(band_font); band.setStyleSheet("color:#FFFFFF;font-weight:normal;")
             edit=QLineEdit(row); edit.setFont(self.font); edit.setAlignment(Qt.AlignRight|Qt.AlignVCenter); edit.setMaxLength(7)
             edit.textChanged.connect(self._validate)
             unit=QLabel("%",row); unit.setAlignment(Qt.AlignLeft|Qt.AlignVCenter); unit.setFont(self.font)
@@ -449,7 +450,7 @@ class RatioReferencePage(QWidget):
     def _position_all(self):
         w,h=self.width(),self.height(); margin=40
         self.title.setGeometry(0,0,w,28)
-        row_h=24
+        row_h=30
         row_gap=max(1,int(QFontMetricsF(self.font).horizontalAdvance("　")*0.5))
         top=34
         for i,(row,band,edit,unit) in enumerate(self.rows):
@@ -457,18 +458,16 @@ class RatioReferencePage(QWidget):
             row.setGeometry(margin,y,w-margin*2,row_h)
             band.setGeometry(0,0,180,row_h)
             edit.setGeometry(190,0,95,row_h)
-            edit_font=QFont(self.font)
-            while edit_font.pointSizeF()>5 and (QFontMetricsF(edit_font).horizontalAdvance("100.00")>87 or QFontMetricsF(edit_font).height()>row_h-2):
-                edit_font.setPointSizeF(edit_font.pointSizeF()-0.5)
+            edit_font=QFont(self.font); edit_font.setPointSizeF(edit_font.pointSizeF()*1.2)
             edit.setFont(edit_font)
             edit.setStyleSheet("QLineEdit{background:#000000;color:#FFFF00;font-weight:bold;padding:0px 2px;border:1px solid #FFFFFF;border-radius:4px;}")
             unit.setGeometry(290,0,25,row_h)
         self.total.setGeometry(0,top+10*(row_h+row_gap)+5,w,22)
         self.status.setGeometry(margin,top+10*(row_h+row_gap)+29,w-margin*2,22)
-        by=h-margin-50
-        self.home_button.setGeometry(margin,by,180,33)
-        self.default_button.setGeometry(w-margin-180,by,180,33)
-        self.apply_button.setGeometry(margin,by-42,263,33)
+        by=h-margin-38
+        self.home_button.setGeometry(margin,by,180,30)
+        self.default_button.setGeometry(w-margin-180,by,180,30)
+        self.apply_button.setGeometry(margin,by-38,263,30)
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
@@ -728,10 +727,9 @@ class MainWindow(QMainWindow):
         rl.addWidget(self.table)
         self.stack.addWidget(self.result)
         for button in self.findChildren(QPushButton):
-            bf=button.font(); bf.setPointSizeF(max(5.0,bf.pointSizeF()*1.5)); button.setFont(bf)
-            button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:12px 24px").replace("padding:10px 18px","padding:15px 27px"))
-            if button.minimumWidth()==button.maximumWidth() and button.minimumHeight()==button.maximumHeight():
-                button.setFixedSize(max(1,int(button.width()*1.5)),max(1,int(button.height()*1.5)))
+            bf=button.font(); bf.setPixelSize(11); button.setFont(bf)
+            button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:4px 8px").replace("padding:10px 18px","padding:4px 8px"))
+            button.setMinimumHeight(28)
         self.stack.setCurrentWidget(self.drop)
 
     @staticmethod
@@ -969,7 +967,7 @@ class MainWindow(QMainWindow):
             text=f"{value:+.{decimals}f}" if label in ("Peak","TruePeak","全体相関") else f"{value:.{decimals}f}"
         else:
             text=str(value)
-        return f'<span>{label}： </span><span style="color:#ED1A3D;font-size:262.5%;font-weight:700">{text}</span><span> {unit}</span>'
+        return f'<span>{label} : </span><span style="color:#ED1A3D;font-size:150%;font-weight:700">{text}</span><span> {unit}</span>'
 
     def show_result(self,r):
         self.current_result=r; self.save_button.setEnabled(True)
@@ -984,11 +982,11 @@ class MainWindow(QMainWindow):
         elapsed_text=f"{elapsed//60:02d}:{elapsed%60:02d}"
         self.info.setText(f"{r.filename}   |   {m}m{s}s   |   分析時間：{elapsed_text}{extra}")
         self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2))
-        self.metric_labels["RMS"].setText(self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
+        self.metric_labels["RMS"].setText(" | "+self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
         self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2))
-        self.metric_labels["Integrated LUFS"].setText(self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
-        self.metric_labels["クレストファクター"].setText(self._metric_html("クレストファクター",r.crest_factor_db,"dB",2))
-        self.metric_labels["全体相関"].setText(self._metric_html("全体相関",r.stereo_correlation,"",3))
+        self.metric_labels["Integrated LUFS"].setText(" | "+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
+        self.metric_labels["クレストファクター"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2))
+        self.metric_labels["全体相関"].setText(" | "+self._metric_html("Overall Correlation",r.stereo_correlation,"",3))
         self.table.setRowCount(len(r.bands))
         for i,b in enumerate(r.bands):
             eq=[e for e in r.eq if b.low<=e.frequency<=b.high]
