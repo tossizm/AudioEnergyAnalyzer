@@ -46,3 +46,22 @@ def test_metric_value_font_and_global_button_font():
     assert 'max_button_width=max(max_button_width,int(fm.horizontalAdvance(button.text())+28))' in GUI
     assert 'button.setFixedSize(max_button_width,max_button_height)' in GUI
     assert 'background:#ED1A3D;color:#FFFFFF' in GUI
+def test_analysis_result_information_order_and_left_alignment():
+    assert 'rl.addLayout(self.metrics_grid)\n        rl.addLayout(action_layout)' in GUI
+    assert 'self.config_info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)' in GUI
+    assert 'self.info.setAlignment(Qt.AlignLeft|Qt.AlignVCenter)' in GUI
+    assert '+"｜"+' in GUI
+    assert 'f"{Path(r.filename).name} ｜  {m}m{s}s ｜ Analyze : {elapsed_text} ｜\\nTimeStamp：{timestamp}"' in GUI
+
+
+def test_metric_values_are_150_percent_and_units_touch_separator():
+    assert 'font-size:150%;font-weight:700' in GUI
+    assert '<span>{(" "+unit) if unit else ""}</span>' in GUI
+    assert '+"｜"+' in GUI
+
+
+def test_all_buttons_share_auto_fitted_14px_size():
+    assert 'bf.setPixelSize(14)' in GUI
+    assert 'fm.horizontalAdvance(button.text())+28' in GUI
+    assert 'fm.height()+14' in GUI
+    assert 'button.setFixedSize(max_button_width,max_button_height)' in GUI
