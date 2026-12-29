@@ -33,8 +33,8 @@ def test_wav_aiff_loading_reports_fine_grained_progress():
 
 
 def test_main_window_is_resizable_while_preserving_initial_size():
-    assert 'self.resize(550,550)' in GUI
-    assert 'self.setMinimumSize(550,400)' in GUI
+    assert 'self.resize(550,650)' in GUI
+    assert 'self.setMinimumSize(550,650)' in GUI
     assert 'self.setFixedSize(1100,550)' not in GUI
 
 
