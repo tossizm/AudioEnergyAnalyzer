@@ -38,7 +38,8 @@ def test_analysis_navigation_prompt_and_save_task():
 
 
 def test_metric_value_font_and_global_button_font():
-    assert 'font-size:150%;font-weight:700' in GUI
+    assert 'font-size:{value_font_pt:.2f}pt;' in GUI
+    assert 'value_metric_pt=base_metric_pt*1.5' in GUI
     assert 'bf.setPixelSize(14)' in GUI
     assert '｜\\nTimeStamp：' in GUI
     assert 'AlignLeft|Qt.AlignVCenter' in GUI
@@ -55,7 +56,10 @@ def test_analysis_result_information_order_and_left_alignment():
 
 
 def test_metric_values_are_150_percent_and_units_touch_separator():
-    assert 'font-size:150%;font-weight:700' in GUI
+    assert 'font-size:{value_font_pt:.2f}pt;' in GUI
+    assert 'value_metric_pt=base_metric_pt*1.5' in GUI
+    assert 'self._metric_html("Peak",r.peak_dbfs,"dBFS",2,value_metric_pt)' in GUI
+    assert 'self._metric_html("RMS",r.rms_dbfs,"dBFS",2,value_metric_pt)' in GUI
     assert '<span>{(" "+unit) if unit else ""}</span>' in GUI
     assert '+"｜"+' in GUI
 
