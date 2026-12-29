@@ -74,7 +74,7 @@ def test_band_customization_positioning_defines_height_before_use():
 
 
 def test_ratio_page_has_json_generation_button_and_validates_inputs():
-    ratio = GUI[GUI.index("class RatioReferencePage"):GUI.index("class ProcessingProgressPage")]
+    ratio = GUI[GUI.index("class RatioReferencePage"):GUI.index("class ProcessingProgressPage", GUI.index("class RatioReferencePage"))]
     assert 'QPushButton("リファレンスデータ(.json)生成", self)' in ratio
     assert 'self.generate_button.clicked.connect(self._generate_reference_json)' in ratio
     assert 'self.generate_button.setVisible(valid)' in ratio
@@ -82,7 +82,7 @@ def test_ratio_page_has_json_generation_button_and_validates_inputs():
 
 
 def test_ratio_json_generation_uses_custom_ratio_and_preserves_other_fields():
-    ratio = GUI[GUI.index("class RatioReferencePage"):GUI.index("class ProcessingProgressPage")]
+    ratio = GUI[GUI.index("class RatioReferencePage"):GUI.index("class ProcessingProgressPage", GUI.index("class RatioReferencePage"))]
     assert 'data=json.loads(source.read_text(encoding="utf-8"))' in ratio
     assert 'target_db_from_ratio(effective,data["target_db"])' in ratio
     assert 'data["target_db"]=[round(float(v),2) for v in converted]' in ratio
