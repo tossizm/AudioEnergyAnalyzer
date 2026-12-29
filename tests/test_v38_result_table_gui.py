@@ -9,6 +9,8 @@ def test_result_table_has_target_percentage_and_requested_labels():
     assert '["Band","Sample %","Target %","Correlation","Post %","Diff","Sample dB","Target dB","EQ"]' in TEXT
     assert 'self.table.setColumnHidden(4,True)' in TEXT
     assert 'self.table.setColumnHidden(5,True)' in TEXT
+    assert 'self.table.setColumnHidden(6,True)' in TEXT
+    assert 'self.table.setColumnHidden(7,True)' in TEXT
     assert 'self.table.setColumnHidden(8,True)' in TEXT
 
 
