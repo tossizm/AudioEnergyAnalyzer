@@ -15,7 +15,7 @@ def test_band_rows_are_centered_without_sequence_labels():
     assert 'gap_hz_tilde=fw' in text
     # Editable boxes remain 126 px wide (the approved 75% width).
     assert 'box_w=95' in text
-    assert 'row_gap=1' in text
+    assert 'row_gap=0' in text
 
 
 def test_result_table_has_measured_energy_occupancy_column():
