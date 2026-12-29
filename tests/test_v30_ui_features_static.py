@@ -42,7 +42,7 @@ def test_metric_value_font_and_global_button_font():
     assert 'bf.setPixelSize(14)' in GUI
     assert '｜\\nTimeStamp：' in GUI
     assert 'AlignLeft|Qt.AlignVCenter' in GUI
-    assert '｜'+ ' in GUI
+    assert '+"｜"+' in GUI
     assert 'max_button_width=max(max_button_width,int(fm.horizontalAdvance(button.text())+28))' in GUI
     assert 'button.setFixedSize(max_button_width,max_button_height)' in GUI
     assert 'background:#ED1A3D;color:#FFFFFF' in GUI
