@@ -16,7 +16,7 @@ def test_band_save_uses_current_input_values_not_global_defaults():
 
 
 def test_band_settings_buttons_moved_up_40px():
-    assert 'sx=w-margin-95; sy=195; bw=95; bh=21; gap=6' in GUI
+    assert 'sx=w-margin-143; sy=195; bw=143; bh=32; gap=9' in GUI
 
 
 def test_band_input_style_is_black_white_border_yellow_text():
@@ -37,5 +37,5 @@ def test_analysis_navigation_prompt_and_save_task():
 
 
 def test_decision_button_is_right_aligned_red_white():
-    assert 'self.apply_button.setGeometry(w-margin-154,button_y,154,21)' in GUI
+    assert 'self.apply_button.setGeometry(w-margin-231,button_y,231,32)' in GUI
     assert 'background:#ED1A3D;color:#FFFFFF' in GUI
