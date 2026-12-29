@@ -196,7 +196,7 @@ class BandCustomizationPage(QWidget):
         self.default_settings_button=QPushButton("デフォルトに戻す", self)
         for b in (self.home_button,self.apply_button,self.save_settings_button,self.load_settings_button,self.default_settings_button):
             b.setFont(font)
-            b.setMinimumHeight(max(44, font.pointSize()+20))
+            b.setMinimumHeight(max(22, int(font.pointSize()/2)+10))
         self.home_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.apply_button.setStyleSheet("QPushButton{background:#ED1A3D;color:#FFFFFF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.save_settings_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
@@ -424,7 +424,7 @@ class RatioReferencePage(QWidget):
         self.apply_button=QPushButton("比率リファレンス設定を決定", self)
         self.default_button=QPushButton("デフォルトに戻す", self)
         for b in (self.home_button,self.apply_button,self.default_button):
-            b.setFont(font); b.setMinimumHeight(max(44,font.pointSize()+20))
+            b.setFont(font); b.setMinimumHeight(max(22,int(font.pointSize()/2)+10))
         self.home_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.default_button.setStyleSheet("QPushButton{background:#72C6EF;color:#0000FF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
         self.apply_button.setStyleSheet("QPushButton{background:#ED1A3D;color:#FFFFFF;font-weight:bold;border:0;border-radius:5px;padding:8px 16px;}")
@@ -722,6 +722,8 @@ class MainWindow(QMainWindow):
         for button in self.findChildren(QPushButton):
             bf=button.font(); bf.setPointSizeF(max(5.0,bf.pointSizeF()*0.5)); button.setFont(bf)
             button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:4px 8px").replace("padding:10px 18px","padding:5px 9px").replace("border-radius:5px","border-radius:3px"))
+            if button.minimumWidth()==button.maximumWidth() and button.minimumHeight()==button.maximumHeight():
+                button.setFixedSize(max(1,int(button.width()*0.5)),max(1,int(button.height()*0.5)))
         self.stack.setCurrentWidget(self.drop)
 
     @staticmethod
