@@ -54,10 +54,10 @@ class DropArea(QFrame):
         pad=40
         self.label.setGeometry(pad,125,w-pad*2,150)
         self.applied.setGeometry(pad,350,w-pad*2,80)
-        by=h-pad-50
-        bw=271
-        self.set_genre_button.setGeometry(pad,by,bw,50)
-        self.band_button.setGeometry(w-pad-bw,by,bw,50)
+        by=h-pad-25
+        bw=max(136,int(w*0.247))
+        self.set_genre_button.setGeometry(pad,by,bw,25)
+        self.band_button.setGeometry(w-pad-bw,by,bw,25)
 
     def _settings(self):
         # Keep the legacy namespace so existing ClubAudioAnalyzer preferences remain available.
@@ -300,8 +300,8 @@ class BandCustomizationPage(QWidget):
 
         # Center the complete "xx Hz　～　xx Hz" unit. Sequence labels are omitted.
         fw=self._fullwidth_px()
-        min_w=115; unit_w=32; tilde_w=32; box_w=126
-        gap_num_hz=8; gap_hz_tilde=2*fw; gap_tilde_box=fw; gap_box_hz=fw
+        min_w=58; unit_w=16; tilde_w=16; box_w=63
+        gap_num_hz=4; gap_hz_tilde=fw; gap_tilde_box=max(1,fw//2); gap_box_hz=max(1,fw//2)
         total=min_w+gap_num_hz+unit_w+gap_hz_tilde+tilde_w+gap_tilde_box+box_w+gap_box_hz+unit_w
         x0=int((w-total)/2)
         y0=73
@@ -327,11 +327,11 @@ class BandCustomizationPage(QWidget):
 
         # Bottom controls: 40 px bottom margin. Home left; decision right.
         button_y=550-40-42
-        self.home_button.setGeometry(margin,button_y,230,42)
-        self.apply_button.setGeometry(w-margin-308,button_y,308,42)
+        self.home_button.setGeometry(margin,button_y,115,21)
+        self.apply_button.setGeometry(w-margin-154,button_y,154,21)
 
         # Save / Apply / Default controls are vertically stacked at right-center.
-        sx=w-margin-190; sy=195; bw=190; bh=42; gap=12
+        sx=w-margin-95; sy=195; bw=95; bh=21; gap=6
         self.save_settings_button.setGeometry(sx,sy,bw,bh)
         self.load_settings_button.setGeometry(sx,sy+bh+gap,bw,bh)
         self.default_settings_button.setGeometry(sx,sy+(bh+gap)*2,bw,bh)
@@ -441,20 +441,20 @@ class RatioReferencePage(QWidget):
 
     def _position_all(self):
         w,h=self.width(),self.height(); margin=40
-        self.title.setGeometry(0,0,w,55)
-        row_h=31; top=66
+        self.title.setGeometry(0,0,w,28)
+        row_h=20; top=34
         for i,(row,band,edit,unit) in enumerate(self.rows):
             y=top+i*row_h
             row.setGeometry(margin,y,w-margin*2,row_h)
-            band.setGeometry(0,0,360,row_h)
-            edit.setGeometry(380,0,126,row_h)
-            unit.setGeometry(516,0,50,row_h)
-        self.total.setGeometry(0,382,w,34)
-        self.status.setGeometry(margin,420,w-margin*2,34)
+            band.setGeometry(0,0,180,row_h)
+            edit.setGeometry(190,0,63,row_h)
+            unit.setGeometry(258,0,25,row_h)
+        self.total.setGeometry(0,240,w,22)
+        self.status.setGeometry(margin,264,w-margin*2,22)
         by=h-margin-44
-        self.home_button.setGeometry(margin,by,240,44)
-        self.default_button.setGeometry((w-240)//2,by,240,44)
-        self.apply_button.setGeometry(w-margin-350,by,350,44)
+        self.home_button.setGeometry(margin,by,120,22)
+        self.default_button.setGeometry((w-120)//2,by,120,22)
+        self.apply_button.setGeometry(w-margin-175,by,175,22)
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
@@ -726,9 +726,6 @@ class MainWindow(QMainWindow):
         self.result=QWidget(); rl=QVBoxLayout(self.result); rl.setContentsMargins(12,12,12,12)
         top_result_row=QHBoxLayout()
         self.config_info=QLabel("リファレンスデータ：-"); top_result_row.addWidget(self.config_info,1)
-        self.ratio_eq_button=QPushButton("目標比率へEQ調整"); self.ratio_eq_button.setEnabled(False)
-        self.ratio_eq_button.setStyleSheet("QPushButton{background:#ED1A3D;color:#FFFFFF;font-weight:bold;padding:8px 14px;border-radius:5px;} QPushButton:hover{background:#C91435;} QPushButton:disabled{background:#777777;}")
-        top_result_row.addWidget(self.ratio_eq_button)
         rl.addLayout(top_result_row)
         self.info=QLabel("ファイル未解析"); rl.addWidget(self.info)
         row=QHBoxLayout()
@@ -738,24 +735,23 @@ class MainWindow(QMainWindow):
         self.reference_button=QPushButton("リファレンスデータ生成"); self.reference_button.setEnabled(False)
         self.reference_button.setStyleSheet("QPushButton{background:#010066;color:white;font-weight:bold;padding:10px 18px;border-radius:5px;} QPushButton:hover{background:#020099;} QPushButton:disabled{background:#777777;}")
         self.reference_button.clicked.connect(self.generate_reference); row.addWidget(self.reference_button)
-        self.ratio_eq_button.clicked.connect(self.start_ratio_eq)
         self.home_button=QPushButton("初期画面に戻る"); self.home_button.clicked.connect(self.return_home); row.addWidget(self.home_button)
         for _btn in (self.save_button,self.reference_button,self.home_button):
             _f=_btn.font(); _f.setPointSizeF(_f.pointSizeF()*1.5); _btn.setFont(_f)
-        _f=self.ratio_eq_button.font(); _f.setPointSizeF(_f.pointSizeF()*1.5); self.ratio_eq_button.setFont(_f); self.ratio_eq_button.setMinimumSize(250,44)
         self._equalize_buttons(self.save_button,self.reference_button,self.home_button)
         row.addStretch(); rl.addLayout(row)
         # Five global measurements are placed between the three action buttons and the result table.
-        self.metrics_row=QHBoxLayout()
+        self.metrics_grid=QGridLayout()
         self.metric_labels={}
-        for key in ("Peak", "RMS", "TruePeak", "Integrated LUFS", "クレストファクター", "全体相関"):
-            lab=QLabel(f"{key}：-")
-            lab.setAlignment(Qt.AlignCenter)
-            lab.setMinimumHeight(34)
-            self.metric_labels[key]=lab
-            self.metrics_row.addWidget(lab,1)
-        rl.addLayout(self.metrics_row)
-        self.ratio_status=QLabel(""); self.ratio_status.setAlignment(Qt.AlignCenter); self.ratio_status.setVisible(False); rl.addWidget(self.ratio_status)
+        metric_order=(("Peak","RMS"),("TruePeak","Integrated LUFS"),("クレストファクター","全体相関"))
+        for row_idx,pair in enumerate(metric_order):
+            for col_idx,key in enumerate(pair):
+                lab=QLabel(f"{key}：-")
+                lab.setAlignment(Qt.AlignCenter)
+                lab.setMinimumHeight(28)
+                self.metric_labels[key]=lab
+                self.metrics_grid.addWidget(lab,row_idx,col_idx)
+        rl.addLayout(self.metrics_grid)
         self.table=QTableWidget(0,9); self.table.setHorizontalHeaderLabels(["Band","Sample %","Target %","Correlation","Post %","Diff","Sample dB","Target dB","EQ"])
         # Match the lower table's text size to the base font used by the Peak–overall-correlation metric row.
         self.table.setFont(self.metric_labels["Peak"].font())
@@ -763,6 +759,9 @@ class MainWindow(QMainWindow):
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.setWordWrap(False)
         rl.addWidget(self.table)
         self.stack.addWidget(self.result)
+        for button in self.findChildren(QPushButton):
+            bf=button.font(); bf.setPointSizeF(max(5.0,bf.pointSizeF()*0.5)); button.setFont(bf)
+            button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:4px 8px").replace("padding:10px 18px","padding:5px 9px").replace("border-radius:5px","border-radius:3px"))
         self.stack.setCurrentWidget(self.drop)
 
     @staticmethod
