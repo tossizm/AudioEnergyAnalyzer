@@ -25,7 +25,8 @@ def test_correlation_column_and_creation_time_are_saved():
     assert 'Created :' in GUI
 
 def test_metric_numeric_values_are_red_and_larger():
-    assert 'color:#ED1A3D;font-size:150%;font-weight:700' in GUI
+    assert 'color:#ED1A3D;{size_style}font-weight:700' in GUI
+    assert 'value_metric_pt=base_metric_pt*1.5' in GUI
 
 def test_band_correlations_are_computed():
     assert 'band_correlations(x,sr,BANDS)' in PIPE
