@@ -37,5 +37,5 @@ def test_analysis_navigation_prompt_and_save_task():
 
 
 def test_decision_button_is_right_aligned_red_white():
-    assert 'self.apply_button.setGeometry(w-margin-308,button_y,308,42)' in GUI
+    assert 'self.apply_button.setGeometry(w-margin-154,button_y,154,21)' in GUI
     assert 'background:#ED1A3D;color:#FFFFFF' in GUI
