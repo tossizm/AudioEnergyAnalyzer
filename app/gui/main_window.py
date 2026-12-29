@@ -642,7 +642,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("AudioEnergyAnalyzer EQ")
         self.resize(550,550)
-        self.setMinimumSize(550,400)
+        self.setMinimumSize(550,550)
         base=QFont("Segoe UI")
         system_size=QApplication.font().pointSizeF()
         base_size=system_size if system_size>0 else 10.0
@@ -973,7 +973,7 @@ class MainWindow(QMainWindow):
         elapsed=max(0,int(round(getattr(r,"analysis_elapsed_seconds",0.0))))
         elapsed_text=f"{elapsed//60:02d}:{elapsed%60:02d}"
         timestamp=datetime.now().astimezone().isoformat(timespec="seconds")
-        self.info.setText(f"{r.filename} ｜  {m}m{s}s ｜ Analyze : {elapsed_text} ｜\nTimeStamp：{timestamp}")
+        self.info.setText(f"{Path(r.filename).name} ｜  {m}m{s}s ｜ Analyze : {elapsed_text} ｜\nTimeStamp：{timestamp}")
         self.metric_labels["Peak"].setText(self._metric_html("Peak",r.peak_dbfs,"dBFS",2)+"｜"+self._metric_html("RMS",r.rms_dbfs,"dBFS",2))
         self.metric_labels["TruePeak"].setText(self._metric_html("TruePeak",r.true_peak_dbtp,"dBTP",2)+"｜"+self._metric_html("Integrated LUFS",r.integrated_lufs,"LUFS",2))
         self.metric_labels["Crest Factor"].setText(self._metric_html("Crest Factor",r.crest_factor_db,"dB",2)+"｜"+self._metric_html("Overall Correlation",r.stereo_correlation,"",3))
