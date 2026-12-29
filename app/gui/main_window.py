@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QApplication, QProgressBar
 )
 from PySide6.QtCore import Signal, Qt, QThread, QObject, QSettings, QTimer, QElapsedTimer
-from PySide6.QtGui import QFont, QColor, QShortcut
+from PySide6.QtGui import QFont, QColor, QShortcut, QFontMetricsF
 
 SUPPORTED={".mp3",".wav",".aif",".aiff"}
 
@@ -59,10 +59,12 @@ class DropArea(QFrame):
         self.label.setGeometry(pad,125,w-pad*2,150)
         self.applied.setGeometry(pad,350,w-pad*2,80)
         by=h-pad-25
-        bw=max(136,int(w*0.247))
-        self.set_genre_button.setGeometry(pad,by,bw,25)
-        self.ratio_button.setGeometry((w-bw)//2,by,bw,25)
-        self.band_button.setGeometry(w-pad-bw,by,bw,25)
+        bw=max(136,int(w*0.247))*3//2
+        bh=38
+        gap=8
+        self.set_genre_button.setGeometry((w-bw)//2,by-bh-gap,bw,bh)
+        self.ratio_button.setGeometry((w-bw)//2,by,bw,bh)
+        self.band_button.setGeometry((w-bw)//2,by+bh+gap,bw,bh)
 
     def _settings(self):
         # Keep the legacy namespace so existing ClubAudioAnalyzer preferences remain available.
@@ -305,7 +307,7 @@ class BandCustomizationPage(QWidget):
 
         # Center the complete "xx Hz　～　xx Hz" unit. Sequence labels are omitted.
         fw=self._fullwidth_px()
-        min_w=58; unit_w=16; tilde_w=16; box_w=63
+        min_w=58; unit_w=16; tilde_w=16; box_w=95
         gap_num_hz=4; gap_hz_tilde=fw; gap_tilde_box=max(1,fw//2); gap_box_hz=max(1,fw//2)
         total=min_w+gap_num_hz+unit_w+gap_hz_tilde+tilde_w+gap_tilde_box+box_w+gap_box_hz+unit_w
         x0=int((w-total)/2)
@@ -332,11 +334,11 @@ class BandCustomizationPage(QWidget):
 
         # Bottom controls: 40 px bottom margin. Home left; decision right.
         button_y=550-40-42
-        self.home_button.setGeometry(margin,button_y,115,21)
-        self.apply_button.setGeometry(w-margin-154,button_y,154,21)
+        self.home_button.setGeometry(margin,button_y,173,32)
+        self.apply_button.setGeometry(w-margin-231,button_y,231,32)
 
         # Save / Apply / Default controls are vertically stacked at right-center.
-        sx=w-margin-95; sy=195; bw=95; bh=21; gap=6
+        sx=w-margin-143; sy=195; bw=143; bh=32; gap=9
         self.save_settings_button.setGeometry(sx,sy,bw,bh)
         self.load_settings_button.setGeometry(sx,sy+bh+gap,bw,bh)
         self.default_settings_button.setGeometry(sx,sy+(bh+gap)*2,bw,bh)
@@ -447,19 +449,26 @@ class RatioReferencePage(QWidget):
     def _position_all(self):
         w,h=self.width(),self.height(); margin=40
         self.title.setGeometry(0,0,w,28)
-        row_h=20; top=34
+        row_h=24
+        row_gap=max(1,int(QFontMetricsF(self.font).horizontalAdvance("　")*0.5))
+        top=34
         for i,(row,band,edit,unit) in enumerate(self.rows):
-            y=top+i*row_h
+            y=top+i*(row_h+row_gap)
             row.setGeometry(margin,y,w-margin*2,row_h)
             band.setGeometry(0,0,180,row_h)
-            edit.setGeometry(190,0,63,row_h)
-            unit.setGeometry(258,0,25,row_h)
-        self.total.setGeometry(0,240,w,22)
-        self.status.setGeometry(margin,264,w-margin*2,22)
-        by=h-margin-44
-        self.home_button.setGeometry(margin,by,120,22)
-        self.default_button.setGeometry((w-120)//2,by,120,22)
-        self.apply_button.setGeometry(w-margin-175,by,175,22)
+            edit.setGeometry(190,0,95,row_h)
+            edit_font=QFont(self.font)
+            while edit_font.pointSizeF()>5 and (QFontMetricsF(edit_font).horizontalAdvance("100.00")>87 or QFontMetricsF(edit_font).height()>row_h-2):
+                edit_font.setPointSizeF(edit_font.pointSizeF()-0.5)
+            edit.setFont(edit_font)
+            edit.setStyleSheet("QLineEdit{background:#000000;color:#FFFF00;font-weight:bold;padding:0px 2px;border:1px solid #FFFFFF;border-radius:4px;}")
+            unit.setGeometry(290,0,25,row_h)
+        self.total.setGeometry(0,top+10*(row_h+row_gap)+5,w,22)
+        self.status.setGeometry(margin,top+10*(row_h+row_gap)+29,w-margin*2,22)
+        by=h-margin-50
+        self.home_button.setGeometry(margin,by,180,33)
+        self.default_button.setGeometry((w-180)//2,by,180,33)
+        self.apply_button.setGeometry(w-margin-263,by,263,33)
 
     def resizeEvent(self,event):
         super().resizeEvent(event); self._position_all()
@@ -665,9 +674,9 @@ class MainWindow(QMainWindow):
         self.drop.ratio_reference_requested.connect(self.open_ratio_reference)
         for w in (self.drop,self.drop.label,self.drop.applied,self.drop.set_genre_button,self.drop.ratio_button,self.drop.band_button):
             w.setFont(startup_font)
-        self._scale_button(self.drop.set_genre_button,0.5)
-        self._scale_button(self.drop.ratio_button,0.5)
-        self._scale_button(self.drop.band_button,0.5)
+        self._scale_button(self.drop.set_genre_button,1.5)
+        self._scale_button(self.drop.ratio_button,1.5)
+        self._scale_button(self.drop.band_button,1.5)
         self.stack.addWidget(self.drop)
 
         self.progress_page=ProcessingProgressPage(startup_font)
@@ -696,12 +705,11 @@ class MainWindow(QMainWindow):
         self.reference_button.setStyleSheet("QPushButton{background:#010066;color:white;font-weight:bold;padding:10px 18px;border-radius:5px;} QPushButton:hover{background:#020099;} QPushButton:disabled{background:#777777;}")
         self.reference_button.clicked.connect(self.generate_reference); row.addWidget(self.reference_button)
         self.home_button=QPushButton("初期画面に戻る"); self.home_button.clicked.connect(self.return_home); row.addWidget(self.home_button)
-        for _btn in (self.save_button,self.reference_button,self.home_button):
-            _f=_btn.font(); _f.setPointSizeF(_f.pointSizeF()*1.5); _btn.setFont(_f)
-        self._equalize_buttons(self.save_button,self.reference_button,self.home_button)
         row.addStretch(); rl.addLayout(row)
         # Five global measurements are placed between the three action buttons and the result table.
         self.metrics_grid=QGridLayout()
+        self.metrics_grid.setContentsMargins(0,0,0,0)
+        self.metrics_grid.setVerticalSpacing(0)
         self.metric_labels={}
         metric_order=(("Peak","RMS"),("TruePeak","Integrated LUFS"),("クレストファクター","全体相関"))
         for row_idx,pair in enumerate(metric_order):
@@ -720,10 +728,10 @@ class MainWindow(QMainWindow):
         rl.addWidget(self.table)
         self.stack.addWidget(self.result)
         for button in self.findChildren(QPushButton):
-            bf=button.font(); bf.setPointSizeF(max(5.0,bf.pointSizeF()*0.5)); button.setFont(bf)
-            button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:4px 8px").replace("padding:10px 18px","padding:5px 9px").replace("border-radius:5px","border-radius:3px"))
+            bf=button.font(); bf.setPointSizeF(max(5.0,bf.pointSizeF()*1.5)); button.setFont(bf)
+            button.setStyleSheet(button.styleSheet().replace("padding:8px 16px","padding:12px 24px").replace("padding:10px 18px","padding:15px 27px"))
             if button.minimumWidth()==button.maximumWidth() and button.minimumHeight()==button.maximumHeight():
-                button.setFixedSize(max(1,int(button.width()*0.5)),max(1,int(button.height()*0.5)))
+                button.setFixedSize(max(1,int(button.width()*1.5)),max(1,int(button.height()*1.5)))
         self.stack.setCurrentWidget(self.drop)
 
     @staticmethod
